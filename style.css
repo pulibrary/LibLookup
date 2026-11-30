@@ -71,6 +71,10 @@ td:has(.closebtn) {
   background-color: #444;
 }
 
+.formicon {
+    font-size: 100%;
+}
+
 .container {
     display: flex;
     height: 100vh;

@@ -523,6 +523,12 @@ function convertEmbeddedJSON(jsonRecord) {
   return JSON.parse(jsonString)
 }
 
+function getIndicators(field) {
+  const ind1 = (field.ind1) == " " ? "#" : field.ind1
+  const ind2 = (field.ind2) == " " ? "#" : field.ind2
+  return `${ind1}${ind2}`
+}
+
 function filterRecordFields(marc, fields = [],mapping = []) {
   var filteredFields = []
   if(fields.length > 0) {
@@ -559,6 +565,11 @@ function filterRecordFields(marc, fields = [],mapping = []) {
         substart = parseInt(match[1])
       }
        
+      var isRaw = false
+      if(sf.match(/^\$/)) {
+        isRaw = true
+        sf = sf.replace(/^\$/,"")
+      }
 
       var filter = ""
       match = sf.match(/#(.*)$/)
@@ -580,41 +591,52 @@ function filterRecordFields(marc, fields = [],mapping = []) {
           val = fields_i[0].value
           val = applyAdditionalFilters(val,substart,subend,filter)
         } else {
-          var selectedSubfields = fields_i.map(field => field.subf)
+          var selectedSubfields = fields_i.map(field => {
+            return {indicators: getIndicators(field), subf: field.subf}
+          })
           if(sf.includes("=")) {
-            var selected880s = marc.get('880').filter((field) => 
+            var selected880s = marc.get('880').filter(field => 
               field.subf.filter((subfield) => 
                 subfield[0] == '6' && subfield[1].startsWith(tag)
               ).length > 0
             )
-            selectedSubfields = selected880s.length > 0 ? selected880s.map(field => field.subf) : []            
+            selectedSubfields = selected880s.length > 0 ? selected880s.map(field => {
+              return {indicators: getIndicators(field), subf: field.subf}
+            }) : []           
             sf = sf.replaceAll('=','')
           }
 
           if(sf != "") {
-            selectedSubfields = selectedSubfields.map(
-              sflist => sflist.filter(
-                subfield => (sf.includes(subfield[0]))
-              )
-            )
-          } else {
-            selectedSubfields = selectedSubfields.map(
-              sflist => sflist.filter(
-                subfield => (!'0123456789'.includes(subfield[0]))
-              )
-            )
+            selectedSubfields = selectedSubfields.map(field => {
+              return {indicators: field.indicators, 
+                subf: field.subf.filter(
+                  subfield => (sf.includes(subfield[0]))
+                )
+              }
+            })
+          } else if(!isRaw) {
+            selectedSubfields = selectedSubfields.map(field => {
+              return {indicators: field.indicators,
+                subf: field.subf.filter(
+                  subfield => (!'0123456789'.includes(subfield[0]))
+                )
+              }
+            })
           }
-          
-          selectedSubfields = selectedSubfields.map(
-            sflist => sflist.map(
-              subfield => subfield[1]
-            ).join(' ')
-          ).map(
-            field => applyAdditionalFilters(field,substart,subend,filter)
+          selectedSubfields = selectedSubfields.map(field => {
+            return {indicators: field.indicators,
+              subf: field.subf.map(
+                subfield => (isRaw ? ("$" + subfield[0] + " ") : "") + subfield[1]
+              ).join(' ')
+            }
+          }).map(
+            field => {return {indicators: field.indicators, subf: applyAdditionalFilters(field.subf,substart,subend,filter)}}
           ).filter(
-            field => (field != "")
+            field => (field.subf != "")
           )
-          val = selectedSubfields.join("\xA6")            
+          val = selectedSubfields.map(field => 
+            ((isRaw ? field.indicators + " " : "") + field.subf)
+          ).join("\xA6")              
         }        
       }
       filteredFields.push(val)

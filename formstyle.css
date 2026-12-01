@@ -26,8 +26,7 @@ select {
 
 #secondaryIndexDialog select {
     overflow-x: auto;
-    min-width: 225px;
-    width: 225px;
+    width: 550px;
 }
 
 .dialogFilter * {

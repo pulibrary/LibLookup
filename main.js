@@ -558,7 +558,7 @@ function filterRecordFields(marc, fields = [],mapping = []) {
       if(match) {
         substart = parseInt(match[1])
         subend = parseInt(match[2])
-        sf.replace(match[0],"")
+        sf = sf.replace(match[0],"")
       }
       match = sf.match(/\((-?[0-9]+)\)/)
       if(match) {
@@ -577,6 +577,7 @@ function filterRecordFields(marc, fields = [],mapping = []) {
         filter = match[1]
         sf = sf.replace(/#.*$/,"")
       }
+
       var fields_i = marc.get(new RegExp(`^${tag}`))
 
       if(tag == 'LDR') {
@@ -629,14 +630,12 @@ function filterRecordFields(marc, fields = [],mapping = []) {
                 subfield => (isRaw ? ("$" + subfield[0] + " ") : "") + subfield[1]
               ).join(' ')
             }
-          }).map(
-            field => {return {indicators: field.indicators, subf: applyAdditionalFilters(field.subf,substart,subend,filter)}}
-          ).filter(
+          }).map(field => {
+            return applyAdditionalFilters((isRaw ? (field.indicators + " ") : "") + field.subf,substart,subend,filter)
+          }).filter(
             field => (field.subf != "")
           )
-          val = selectedSubfields.map(field => 
-            ((isRaw ? field.indicators + " " : "") + field.subf)
-          ).join("\xA6")              
+          val = selectedSubfields.join("\xA6")              
         }        
       }
       filteredFields.push(val)
@@ -749,7 +748,7 @@ function escapeHtml(text) {
   return text.toString().replace(/[&<>"']/g, (m) => map[m]);
 }
 
-async function loadConfigJSON() {
+async function loadConfigJSON(alertOnSuccess = false) {
   const filePath = path.join(app.getPath('userData'), configFileName); 
   try {   
     const data = fs.readFileSync(filePath)
@@ -763,8 +762,13 @@ async function loadConfigJSON() {
       }
     }
     menuMap = await MenuMap.create(catalogs)
+    if(alertOnSuccess) {
+      dialog.showMessageBox({"title": "Success", 
+        "message": "Configuration file loaded successfully."
+      })
+    }
   } catch(error) {
-    console.error("Failed to read JSON file:", error)
+    dialog.showErrorBox("Error","Failed to read JSON file: "+error.message)
   }
 }
 
@@ -823,7 +827,7 @@ ipcMain.handle('load-config-file', async (event, sourceFilePath) => {
   try {
     fs.copyFileSync(sourceFilePath, destinationPath)
     console.log('File was copied to:', destinationPath);
-    await loadConfigJSON()
+    await loadConfigJSON(true)
   } catch(error) {
     console.error('Error copying file:', error.message);
   }

@@ -13,6 +13,7 @@ select {
 
 .scroll-container select {
     overflow-x: auto;
+    resize: vertical;
     min-width: 100%; 
 }
 

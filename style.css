@@ -99,6 +99,11 @@ td:has(.closebtn) {
     visibility: hidden
 }
 
+hr.field-separator {
+  border: none;
+  border-top: 2px dotted #333;
+}
+
 @media print {
     #searchForm, #sidebarCollapsed, #resultCount, #download, #navigation, .viewlink {
         display: none !important;

@@ -689,7 +689,8 @@ function renderRecords(records,format = 'html') {
         }
         rendered += "</table><hr/>"      
       }
-      rendered = rendered.replaceAll("\xA6","<br/>") 
+      rendered = rendered.replaceAll(/\xA6+<\/td>/g,"</td>")
+      rendered = rendered.replaceAll(/(\xA6)+/g,"<hr class='field-separator'/>")
     } else {
       rendered += "<table class='marc'><th class='viewlink'></th>"
       rendered += "<th>" + records[0].slice(1).join("</th><th>") + "</th>"
@@ -702,7 +703,8 @@ function renderRecords(records,format = 'html') {
         rendered += "</tr>"
       }
       rendered += "</table>"
-      rendered = rendered.replaceAll("\xA6","<br/>")
+      rendered = rendered.replaceAll(/\xA6+<\/td>/g,"</td>")
+      rendered = rendered.replaceAll(/(\xA6)+/g,"<hr class='field-separator'/>")
     }    
   }
   return rendered

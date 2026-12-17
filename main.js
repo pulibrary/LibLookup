@@ -651,8 +651,9 @@ function filterRecordFields(marc, fields = [],mapping = []) {
           }).map(field => {
             return applyAdditionalFilters((isRaw ? (field.indicators + " ") : "") + field.subf,substart,subend,filter,prefilter)
           }).filter(
-            field => (field.subf != "")
+            field => (field != "")
           )
+          console.log(JSON.stringify(selectedSubfields))
           val = selectedSubfields.join("\xA6")              
         }        
       }

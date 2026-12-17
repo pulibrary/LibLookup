@@ -3,7 +3,7 @@ import globals from "globals";
 import json from "@eslint/json";
 import css from "@eslint/css";
 import { defineConfig } from "eslint/config";
-import { jest } from 'eslint-plugin-jest'
+import jest from 'eslint-plugin-jest'
 
 export default defineConfig([
   { files: ["**/*.{js,mjs,cjs}"], ignores: ["forge.config.cjs"], plugins: { js }, extends: ["js/recommended"], languageOptions: { globals: {...globals.browser, ...globals.node} } },

@@ -571,6 +571,13 @@ function filterRecordFields(marc, fields = [],mapping = []) {
         sf = sf.replace(/^\$/,"")
       }
 
+      var prefilter = ""
+      match = sf.match(/##(.*)$/)
+      if(match) {
+        prefilter = match[1]
+        sf = sf.replace(/##.*$/,"")
+      }
+
       var filter = ""
       match = sf.match(/#(.*)$/)
       if(match) {
@@ -584,21 +591,22 @@ function filterRecordFields(marc, fields = [],mapping = []) {
         fields_i = marc.leader
       }
       var val = ""
-      if(fields_i.length > 0) { 
+      if(fields_i.length > 0) {           
         if(tag == 'LDR') {
-          val = fields_i
-          val = applyAdditionalFilters(val,substart,subend,filter)
+          val = prefilterMatch(fields_i, prefilter) ? fields_i : ""
+          val = applyAdditionalFilters(val,substart,subend,filter,prefilter)
         } else if(tag.startsWith("00")) {      
-          val = fields_i[0].value
-          val = applyAdditionalFilters(val,substart,subend,filter)
+          val = prefilterMatch(fields_i[0].value, prefilter) ? fields_i[0].value : ""
+          val = applyAdditionalFilters(val,substart,subend,filter,prefilter)
         } else {
           var selectedSubfields = fields_i.map(field => {
             return {indicators: getIndicators(field), subf: field.subf}
           })
+
           if(sf.includes("=")) {
             var selected880s = marc.get('880').filter(field => 
               field.subf.filter((subfield) => 
-                subfield[0] == '6' && subfield[1].startsWith(tag)
+                subfield[0] == '6' && subfield[1].match(new RegExp(`^${tag}-`))
               ).length > 0
             )
             selectedSubfields = selected880s.length > 0 ? selected880s.map(field => {
@@ -606,6 +614,13 @@ function filterRecordFields(marc, fields = [],mapping = []) {
             }) : []           
             sf = sf.replaceAll('=','')
           }
+
+          selectedSubfields = selectedSubfields.filter(field => 
+            prefilterMatch(field.indicators + " " + field.subf.map(
+                subfield => "$" + subfield[0] + " " + subfield[1]
+              ).join(' ')
+            , prefilter)
+          )
 
           if(sf != "") {
             selectedSubfields = selectedSubfields.map(field => {
@@ -631,7 +646,7 @@ function filterRecordFields(marc, fields = [],mapping = []) {
               ).join(' ')
             }
           }).map(field => {
-            return applyAdditionalFilters((isRaw ? (field.indicators + " ") : "") + field.subf,substart,subend,filter)
+            return applyAdditionalFilters((isRaw ? (field.indicators + " ") : "") + field.subf,substart,subend,filter,prefilter)
           }).filter(
             field => (field.subf != "")
           )
@@ -642,6 +657,20 @@ function filterRecordFields(marc, fields = [],mapping = []) {
     }
   }
   return filteredFields
+}
+
+function prefilterMatch(value, prefilter) {
+  if(prefilter.match(/\/.*\//)) {
+    try {
+      var pfregex = new RegExp(prefilter.substring(1,prefilter.length-1))
+      value = value.match(pfregex) ? value : ""
+    } catch(e) {
+      console.log(e)
+    }
+  } else {
+    value = value.includes(prefilter) ? value : ""
+  }
+  return (value != "")
 }
 
 function applyAdditionalFilters(value, substart,subend,filter) {

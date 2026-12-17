@@ -121,9 +121,12 @@ const createWindow = async () => {
             serverReady = true
             return;
           }           
-          if(filename.endsWith('png')) {
+          if(filename.endsWith('png') || filename.endsWith('ico')) {
+            var imageSuffix = filename.split('.').pop().toLowerCase()
+            imageSuffix = (imageSuffix == 'ico') ? 'x-icon' : imageSuffix
             var imageHeaders = { ...headers }
-            imageHeaders['Content-Type'] = 'image/png'
+            imageHeaders['Content-Type'] = 'image/' + imageSuffix
+            console.log(`Serving image file ${filename} with Content-Type: ${imageHeaders['Content-Type']}`)
             response.writeHead(200, imageHeaders);
             response.end(data)
             serverReady = true

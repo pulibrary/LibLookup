@@ -708,6 +708,11 @@ function renderRecords(records,format = 'html') {
     rendered += escapeHtml(csv.stringify(records.map(row => row.map(cell => decode(cell)))))
   } else if (format == 'html') {
     records = records.map(row => row.map(cell => decode(cell)))
+    records = records.map(row => 
+      row.map(cell => 
+        cell.replaceAll(/https?:\/\/[^\s]+/g, (url) => `<a target='_blank' href='${url}'>${url}</a>`)
+      )
+    )
     if(records[0].length > 8) {
       for(var i = 1; i < records.length; i++) {
         rendered += `<div class='viewlink'><a href='index.html?singleRecord=true&catalog=${catalogID}` + 
@@ -738,7 +743,7 @@ function renderRecords(records,format = 'html') {
       rendered += "</table>"
       rendered = rendered.replaceAll(/\xA6+<\/td>/g,"</td>")
       rendered = rendered.replaceAll(/(\xA6)+/g,"<hr class='field-separator'/>")
-    }    
+    } 
   }
   return rendered
 }
@@ -779,8 +784,11 @@ function escapeHtml(text) {
     '"': '&quot;',
     "'": '&#039;'
   };
-  
-  return text.toString().replace(/[&<>"']/g, (m) => map[m]);
+  if(!text.match(/^<a.*<\/a>$/)) {
+    return text.toString().replace(/[&<>"']/g, (m) => map[m]);
+  } else {
+    return text
+  }
 }
 
 async function loadConfigJSON(alertOnSuccess = false) {

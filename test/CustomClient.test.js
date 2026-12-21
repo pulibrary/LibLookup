@@ -119,7 +119,7 @@ describe('Custom Client', () => {
     });
     const queryResponseEmpty = await client.query(inputQuery)
     expect(queryResponseEmpty.numberOfRecords).toBe(0)
-    expect(queryResponseEmpty.records.length).toBe(0)
+    expect(queryResponseEmpty.records).toHaveLength(0)
     
   })
 

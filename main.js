@@ -801,6 +801,7 @@ async function loadConfigJSON(alertOnSuccess = false) {
       dialog.showMessageBox({"title": "Success", 
         "message": "Configuration file loaded successfully."
       })
+      catalogID = ""
     }
   } catch(error) {
     dialog.showErrorBox("Error","Failed to read JSON file: "+error.message)

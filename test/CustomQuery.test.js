@@ -45,6 +45,7 @@ describe('Custom Query', () => {
     const {catalogLinkParams, ...altConfig} = config;
     //alternate query removes catalogLinkParams from config
     const altCustomQuery = new CustomQuery(inputQueryString,altConfig)
+    expect(catalogLinkParams).toBe(config.catalogLinkParams);
     expect(customQuery.queryString).toBe(outputQueryString);
     expect(customQuery.isCatalogLink).toBe(true);
     expect(altCustomQuery.queryString).toBe(queryString);

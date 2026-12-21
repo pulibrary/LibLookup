@@ -5,7 +5,8 @@ describe('Custom Client', () => {
   const connectURL = "https://hastings.net/"
   const jsonURL = connectURL + "catalog.json?q="
   const catalogURL = connectURL + "catalog?q="
-  const result_count = 1
+  const result_count = 2000
+  const capped_results = 1000
   const title = "The Library Catalog Interfaces 'They' Don't Want You to Know About"
   const subject = "REST APIs -- Conspiracy Theories"
   const inputQuery = `subject = "${subject}"`
@@ -26,7 +27,8 @@ describe('Custom Client', () => {
     "recordsField": "$.records",
     "catalogLinkUrl": catalogURL,
     "resultCountField": "json:$.result_count",
-    "throttle": 1000
+    "throttle": 1000,
+    "resultsCap": capped_results
   }
   const configXML = { ...config, 
     "wrappers":["json:$.xmlRecord"], 
@@ -70,7 +72,7 @@ describe('Custom Client', () => {
     timeoutSpy.mockRestore();
   });
 
-  test('JSON response (with throttling)', async () => {
+  test('JSON response (with throttling and results cap)', async () => {
     fetchSpy.mockResolvedValue({
       ok: true,
       status: 200,
@@ -87,7 +89,7 @@ describe('Custom Client', () => {
     expect(await client.connect()).toBe(true)
 
     const queryResponse = await client.query(inputQuery)
-    expect(queryResponse.numberOfRecords).toBe(result_count)
+    expect(queryResponse.numberOfRecords).toBe(capped_results)
     expect(queryResponse.records[0].title).toBe(title)
     expect(client.getCatalogLink()).toBe(catalogURL + outputQuery)
 
@@ -172,7 +174,7 @@ describe('Custom Client', () => {
     expect(await client.connect()).toBe(true)
 
     const linkQueryResponse = await client.query(linkQuery)
-    expect(linkQueryResponse.numberOfRecords).toBe(result_count)
+    expect(linkQueryResponse.numberOfRecords).toBe(capped_results)
     expect(client.getCatalogLink()).toBe(catalogURL + outputQuery)
   });
   

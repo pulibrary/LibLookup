@@ -92,6 +92,10 @@ export class CustomClient {
             }
         }
 
+        if(this.config.resultsCap) {
+            totalRecords = Math.min(totalRecords, this.config.resultsCap)
+        }
+
         if(Object.hasOwn(this.config, 'recordsField')) {
             const recordsPath = this.config.recordsField.replace(/^json:/, '') 
             recordsArray = JSONPath({path: recordsPath, json: JSON.parse(recordsText)})[0]

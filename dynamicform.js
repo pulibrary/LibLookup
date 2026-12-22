@@ -213,7 +213,7 @@ document.getElementById("addTermButton").addEventListener("click", addTerm);
 function addTerm() {
     var term = document.getElementById("queryTerm").value;
     const index = document.getElementById("index").value
-    term = decodeURIComponent(term)
+    term = (index == "link") ? term : decodeURIComponent(term)
     if(term.match(/^".*"$/)) {
         term = term.replace(/^"/,"").replace(/"$/,"")
     }

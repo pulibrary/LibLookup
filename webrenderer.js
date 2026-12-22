@@ -21,7 +21,7 @@ function populateForm() {
     } else if(key === "q") {
         document.getElementById("queryString").value = value
         var searchTerms = document.getElementById("searchTerms")
-        var queryString = decodeURIComponent(value)
+        var queryString = (value.startsWith("link = ")) ? value : decodeURIComponent(value)
         var queryTokens = tokenize(queryString)
         for(var i = 0; i < queryTokens.length; i += 3) {
             if(i == 0) {

@@ -143,12 +143,12 @@ const createWindow = async () => {
           catalogLink = ""
           var query = url.searchParams.get('q')
           if(query !== null) {
-            query = decodeURIComponent(query)
+            query = (query.startsWith("link = ")) ? query : decodeURIComponent(query)
             const tokens = tokenize(query)
             query = ""
             for(var i = 0; i < tokens.length;) {
               const indexAndTerm = (i>0) ? tokens.slice(i+1,i+4).join(" ") : tokens.slice(i,i+3).join(" ")
-              var explodedTerm = explodeTerm(indexAndTerm)
+              var explodedTerm = (indexAndTerm.startsWith("link = ")) ? indexAndTerm : explodeTerm(indexAndTerm)
               if(indexAndTerm != explodedTerm) {
                 explodedTerm = 'raw = "(' + explodedTerm.replaceAll('"','""') + ')"'
               }

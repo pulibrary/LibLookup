@@ -30,6 +30,8 @@ export class CustomQuery {
                 searchTerm = searchTerm.replace(/^http[^?]*\?/,'')
                 searchTerm = searchTerm.replace(new RegExp(`&${config.pageParam}=[^&]*`),'')
                 searchTerm = searchTerm.replace(new RegExp(`&${config.maxRecsParam}=[^&]*`),'')
+                searchTerm = searchTerm.replace(new RegExp(`^${config.pageParam}=[^&]*`),'')
+                searchTerm = searchTerm.replace(new RegExp(`^${config.maxRecsParam}=[^&]*`),'')
                 if(Object.hasOwn(config,"catalogLinkParams")) {
                     searchTerm += config?.catalogLinkParams
                 }

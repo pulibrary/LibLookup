@@ -28,12 +28,18 @@ describe('Custom Client', () => {
     "catalogLinkUrl": catalogURL,
     "resultCountField": "json:$.result_count",
     "throttle": 1000,
-    "resultsCap": capped_results
+    "resultsCap": capped_results,
+    "transforms": {
+      "catalogToAPI": [        
+        {"match":"Conspiracy", "flags":"", "replace":"REDACTED"}
+      ]
+    }
   }
   const configXML = { ...config, 
     "wrappers":["json:$.xmlRecord"], 
     "recordsField": "$.records",
     "resultFormat": "xml",    
+    "catalogLinkUrl": catalogURL,
     "resultCountField": "json:$.result_count"
   }
   const configXMLNS = { ...config,
@@ -93,8 +99,6 @@ describe('Custom Client', () => {
     expect(queryResponse.records[0].title).toBe(title)
     expect(client.getCatalogLink()).toBe(catalogURL + outputQuery)
 
-    //reconnect
-
   });
 
   test('XML wrapped in JSON', async () => {
@@ -112,6 +116,7 @@ describe('Custom Client', () => {
     const queryResponse = await client.query(inputQuery)
     expect(queryResponse.numberOfRecords).toBe(result_count)
     expect(queryResponse.records[0]).toBe(xmlRecord)
+    expect(client.getCatalogLink()).toBe(catalogURL + outputQuery)
 
     //empty results
     fetchSpy.mockResolvedValue({

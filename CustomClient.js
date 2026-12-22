@@ -54,12 +54,14 @@ export class CustomClient {
         var pageno = Math.ceil(startRecord / maximumRecords)
         var queryUrl = this.config.recordsBaseUrl 
         if(customQuery.isCatalogLink) {
-            queryUrl = queryUrl.replace(/[^?]*$/,"") + customQuery.queryString
+            queryUrl = queryUrl.replace(/[^?]*$/,"") + customQuery.queryString            
         } else {
             queryUrl += encodeURIComponent(customQuery.queryString)
         }
         queryUrl += `&${this.config.pageParam}=${pageno}&${this.config.maxRecsParam}=${maximumRecords}`
-        
+        customQuery.isCatalogLink && this.config?.transforms?.catalogToAPI.forEach((transform) => {
+            queryUrl = queryUrl.replace(new RegExp(transform.match, transform.flags), transform.replace)
+        })
         console.log(queryUrl)
         
         const recordsResponse = await fetch(queryUrl)

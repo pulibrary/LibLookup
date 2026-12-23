@@ -15,6 +15,7 @@ import * as cheerio from 'cheerio'
 import autoUpdaterPkg from 'electron-updater';
 import { JSONPath } from 'jsonpath-plus'
 import { decode } from 'html-entities';
+import {generateCertificate, verifyCertificate, installCertificate} from './certtools.js';
 const { autoUpdater } = autoUpdaterPkg;
 
 const appLock = app.requestSingleInstanceLock();
@@ -87,10 +88,8 @@ const createWindow = async () => {
     }; 
     
     const serverOptions = {
-      key: fs.readFileSync(
-        app.isPackaged ? path.join(app.getAppPath(),'./webserver/server.key') :  './webserver/server.key'),
-      cert: fs.readFileSync(
-        app.isPackaged ? path.join(app.getAppPath(),'./webserver/server.crt') :  './webserver/server.crt')
+      key: fs.readFileSync(path.join(app.getPath('userData'),'./localhost.key')), 
+      cert: fs.readFileSync(path.join(app.getPath('userData'),'./localhost.crt'))
     };
     
 
@@ -468,7 +467,17 @@ const createWindow = async () => {
   })  
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  var certPath = app.getPath('userData')
+  if(!verifyCertificate(certPath)) {
+    const cert = await generateCertificate(certPath)
+    console.log(cert)
+    installCertificate(cert.certPath).then(() => {   
+      console.log("Certificate installed successfully")
+    }).catch((err) => {
+      console.log(err)
+    })
+  }
   if(!win) {
     createWindow()
     autoUpdater.checkForUpdatesAndNotify();
@@ -820,6 +829,7 @@ app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) {
     createWindow()  
     autoUpdater.checkForUpdatesAndNotify();
+    
   }
 })
 

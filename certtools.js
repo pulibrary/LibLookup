@@ -19,6 +19,12 @@ export async function generateCertificate(certDir) {
           { type: 2, value: 'localhost' },
           { type: 7, ip: '127.0.0.1' }
         ]
+      },
+      {
+        name: 'basicConstraints',
+        cA: true, 
+        pathLenConstraint: 0, 
+        critical: true        
       }
     ]
   });
